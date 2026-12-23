@@ -145,7 +145,7 @@
       "default_value": "64mb",
       "user_viewable": true,
       "user_editable": true,
-      "rules": "required|string|regex:/^[0-9]{1,5}(mb|gb)$/",
+      "rules": "required|string|regex:/^[0-9]{1,5}[mg]b$/",
       "field_type": "text"
     },
     {
