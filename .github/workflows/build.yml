@@ -1,0 +1,36 @@
+name: Build and push image
+
+on:
+  schedule:
+    - cron: "47 3 * * 1"   # co poniedzialek: swieze pakiety PHP, nginx, MariaDB
+  push:
+    branches: [main]
+    paths: [Dockerfile, entrypoint.sh, .github/workflows/build.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          pull: true
+          no-cache: true
+          tags: |
+            ghcr.io/klimastech/ptero-hosting-www:latest
+            ghcr.io/klimastech/ptero-hosting-www:${{ steps.meta.outputs.date }}

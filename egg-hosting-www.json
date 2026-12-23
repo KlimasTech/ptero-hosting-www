@@ -1,0 +1,172 @@
+{
+  "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-23T12:00:00+01:00",
+  "name": "Hosting www",
+  "author": "kontakt@klimastech.eu.org",
+  "description": "Hosting stron WWW: nginx + PHP-FPM (8.2-8.5 do wyboru) + MariaDB + phpMyAdmin (+ opcjonalnie Redis) w jednym kontenerze, jeden port HTTP. Pliki strony w katalogu www (Menedzer plikow / SFTP). Dane bazy w CREDENTIALS.txt. HTTPS zapewnia reverse proxy (np. wlasna domena w sklepie). Obraz: ghcr.io/klimastech/ptero-hosting-www.",
+  "features": null,
+  "docker_images": {
+    "Hosting www (GHCR)": "ghcr.io/klimastech/ptero-hosting-www:latest"
+  },
+  "file_denylist": [],
+  "startup": "/bin/bash /entrypoint.sh",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\": \"HOSTING WWW READY\"}",
+    "logs": "{}",
+    "stop": "^C"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\nmkdir -p /mnt/server/www /mnt/server/logs\necho 'Installation completed.'\n",
+      "container": "ubuntu:24.04",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Wersja PHP",
+      "description": "8.2, 8.3, 8.4 lub 8.5 (po zmianie zrestartuj serwer).",
+      "env_variable": "PHP_VERSION",
+      "default_value": "8.5",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|in:8.2,8.3,8.4,8.5",
+      "field_type": "text"
+    },
+    {
+      "name": "Podkatalog dokumentu glownego",
+      "description": "Opcjonalnie, np. public (Laravel, Symfony). Puste = katalog www.",
+      "env_variable": "DOCROOT",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:60|regex:/^[A-Za-z0-9_\\-\\/]*$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Adres publiczny (host)",
+      "description": "Domena/alias serwera, uzywany tylko w CREDENTIALS.txt i logach.",
+      "env_variable": "PUBLIC_HOST",
+      "default_value": "localhost",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:100",
+      "field_type": "text"
+    },
+    {
+      "name": "Adres strony (URL)",
+      "description": "Puste = http://<host>:<port>. Ustaw https://domena, gdy strona stoi za proxy.",
+      "env_variable": "SITE_URL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:200",
+      "field_type": "text"
+    },
+    {
+      "name": "Baza MariaDB",
+      "description": "1 = uruchom baze w kontenerze (gniazdo unix), 0 = wylacz, by oszczedzic ~100 MB RAM.",
+      "env_variable": "DB_ENABLED",
+      "default_value": "1",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|in:0,1",
+      "field_type": "text"
+    },
+    {
+      "name": "phpMyAdmin",
+      "description": "1 = dostepny pod /phpmyadmin/ (wymaga wlaczonej bazy).",
+      "env_variable": "PMA_ENABLED",
+      "default_value": "1",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|in:0,1",
+      "field_type": "text"
+    },
+    {
+      "name": "Redis",
+      "description": "1 = uruchom Redis (gniazdo unix run/redis.sock).",
+      "env_variable": "REDIS_ENABLED",
+      "default_value": "0",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|in:0,1",
+      "field_type": "text"
+    },
+    {
+      "name": "Limit uploadu",
+      "description": "Np. 64M (upload_max_filesize i post_max_size).",
+      "env_variable": "UPLOAD_LIMIT",
+      "default_value": "64M",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|regex:/^[0-9]{1,4}[MG]$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Limit pamieci PHP",
+      "description": "Np. 256M.",
+      "env_variable": "PHP_MEMORY_LIMIT",
+      "default_value": "256M",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|regex:/^[0-9]{2,5}[MG]$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Maks. procesow PHP-FPM",
+      "description": "Liczba rownoleglych procesow PHP.",
+      "env_variable": "PHP_MAX_CHILDREN",
+      "default_value": "6",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|numeric|between:1,40",
+      "field_type": "text"
+    },
+    {
+      "name": "Pamiec bufora InnoDB",
+      "description": "Np. 64M (zwieksz przy duzych bazach).",
+      "env_variable": "INNODB_BUFFER",
+      "default_value": "64M",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|regex:/^[0-9]{2,5}[MG]$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Limit pamieci Redis",
+      "description": "Np. 64mb.",
+      "env_variable": "REDIS_MAXMEMORY",
+      "default_value": "64mb",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|regex:/^[0-9]{1,5}(mb|gb)$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Strefa czasowa",
+      "description": "Np. Europe/Warsaw.",
+      "env_variable": "TZ",
+      "default_value": "Europe/Warsaw",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:40|regex:/^[A-Za-z0-9_\\/+-]+$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Wyswietlaj bledy PHP",
+      "description": "On = pokazuj bledy na stronie (tylko do debugowania), Off = tylko do logs/php-error.log.",
+      "env_variable": "PHP_DISPLAY_ERRORS",
+      "default_value": "Off",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|in:On,Off",
+      "field_type": "text"
+    }
+  ]
+}
